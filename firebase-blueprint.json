@@ -1,0 +1,176 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Authenticated Munna Toons Studio creator profile and cloud migration state.",
+      "type": "object",
+      "properties": {
+        "displayName": {
+          "type": "string",
+          "description": "Creator display name from Google account."
+        },
+        "email": {
+          "type": "string",
+          "description": "Optional Google account email address."
+        },
+        "photoUrl": {
+          "type": "string",
+          "description": "Optional Google account profile photo URL."
+        },
+        "preferredLanguage": {
+          "type": "string",
+          "enum": ["en", "te"],
+          "description": "Preferred studio UI language (English or Telugu)."
+        },
+        "migratedLocalData": {
+          "type": "boolean",
+          "description": "Tracks whether one-time local Room migration completed for this account."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was last updated."
+        }
+      },
+      "required": [
+        "displayName",
+        "preferredLanguage",
+        "migratedLocalData",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CartoonCharacter": {
+      "title": "Cartoon Character",
+      "description": "2D vector cartoon character traits, colors, outfit, and expression.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "gender": { "type": "string", "enum": ["BOY", "GIRL"] },
+        "skinTone": { "type": "integer" },
+        "hairStyle": { "type": "string" },
+        "hairColor": { "type": "integer" },
+        "eyeStyle": { "type": "string" },
+        "eyeColor": { "type": "integer" },
+        "eyebrowStyle": { "type": "string" },
+        "noseStyle": { "type": "string" },
+        "mouthStyle": { "type": "string" },
+        "outfitType": { "type": "string" },
+        "outfitPrimaryColor": { "type": "integer" },
+        "outfitSecondaryColor": { "type": "integer" },
+        "shoeStyle": { "type": "string" },
+        "shoeColor": { "type": "integer" },
+        "accessory": { "type": "string" },
+        "expression": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "name",
+        "gender",
+        "skinTone",
+        "hairStyle",
+        "hairColor",
+        "eyeStyle",
+        "eyeColor",
+        "eyebrowStyle",
+        "noseStyle",
+        "mouthStyle",
+        "outfitType",
+        "outfitPrimaryColor",
+        "outfitSecondaryColor",
+        "shoeStyle",
+        "shoeColor",
+        "accessory",
+        "expression",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StudioProject": {
+      "title": "Studio Project",
+      "description": "Telugu cartoon animation project metadata and video format settings.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "aspectRatio": { "type": "string", "enum": ["PORTRAIT_9_16", "LANDSCAPE_16_9"] },
+        "fps": { "type": "integer" },
+        "sceneCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "name",
+        "description",
+        "aspectRatio",
+        "fps",
+        "sceneCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StoryScene": {
+      "title": "Story Scene",
+      "description": "Individual animated story scene with background, character placements, and Telugu dialogues.",
+      "type": "object",
+      "properties": {
+        "orderIndex": { "type": "integer" },
+        "title": { "type": "string" },
+        "backgroundId": {
+          "type": "string",
+          "enum": ["INDIAN_VILLAGE", "VILLAGE_HOUSE", "FOREST", "SCHOOL", "TEMPLE", "ROAD", "RIVER", "CUSTOM"]
+        },
+        "nightMode": { "type": "boolean" },
+        "customBackgroundPath": { "type": "string" },
+        "durationSeconds": { "type": "integer" },
+        "narration": { "type": "string" },
+        "characters": {
+          "type": "array",
+          "items": { "type": "object" }
+        },
+        "dialogues": {
+          "type": "array",
+          "items": { "type": "object" }
+        },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "orderIndex",
+        "title",
+        "backgroundId",
+        "nightMode",
+        "durationSeconds",
+        "narration",
+        "characters",
+        "dialogues",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-scoped creator profile document."
+    },
+    "/users/{userId}/characters/{characterId}": {
+      "schema": { "$ref": "#/entities/CartoonCharacter" },
+      "description": "Owner-scoped 2D cartoon characters."
+    },
+    "/users/{userId}/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/StudioProject" },
+      "description": "Owner-scoped cartoon animation projects."
+    },
+    "/users/{userId}/projects/{projectId}/scenes/{sceneId}": {
+      "schema": { "$ref": "#/entities/StoryScene" },
+      "description": "Ordered scenes belonging to an owner-scoped studio project."
+    }
+  }
+}

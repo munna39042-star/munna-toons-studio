@@ -1,0 +1,8 @@
+{
+  "name": "Remix Munna Toons Studio",
+  "description": "Mobile-first 2D Cartoon Character Creator, Animation Studio, Telugu Story Maker, Voice Studio, and AI Character Generator.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

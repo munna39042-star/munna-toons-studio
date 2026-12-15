@@ -1,0 +1,218 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // =========================================================================
+    // Core Auth & Validation Helpers
+    // =========================================================================
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string
+        && id.size() >= 1
+        && id.size() <= 128
+        && id.matches('^[a-zA-Z0-9_-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isOptionalString(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isValidColorInt(val) {
+      return val is int && val >= 0 && val <= 4294967295;
+    }
+
+    function isValidTimestamp(val) {
+      return val is timestamp && val <= request.time;
+    }
+
+    // =========================================================================
+    // Domain Entity Validators
+    // =========================================================================
+
+    function isValidUserProfile(data) {
+      return data.keys().hasAll([
+          'displayName', 'preferredLanguage', 'migratedLocalData', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'displayName', 'email', 'photoUrl', 'preferredLanguage', 'migratedLocalData', 'createdAt', 'updatedAt'
+        ])
+        && isValidString(data.displayName, 1, 120)
+        && isOptionalString(data, 'email', 160)
+        && isOptionalString(data, 'photoUrl', 500)
+        && data.preferredLanguage in ['en', 'te']
+        && data.migratedLocalData is bool
+        && isValidTimestamp(data.createdAt)
+        && isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidCharacter(data) {
+      return data.keys().hasAll([
+          'name', 'gender', 'skinTone', 'hairStyle', 'hairColor',
+          'eyeStyle', 'eyeColor', 'eyebrowStyle', 'noseStyle', 'mouthStyle',
+          'outfitType', 'outfitPrimaryColor', 'outfitSecondaryColor',
+          'shoeStyle', 'shoeColor', 'accessory', 'expression',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'name', 'gender', 'skinTone', 'hairStyle', 'hairColor',
+          'eyeStyle', 'eyeColor', 'eyebrowStyle', 'noseStyle', 'mouthStyle',
+          'outfitType', 'outfitPrimaryColor', 'outfitSecondaryColor',
+          'shoeStyle', 'shoeColor', 'accessory', 'expression',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidString(data.name, 1, 100)
+        && data.gender in ['BOY', 'GIRL']
+        && isValidColorInt(data.skinTone)
+        && isValidString(data.hairStyle, 1, 40)
+        && isValidColorInt(data.hairColor)
+        && isValidString(data.eyeStyle, 1, 40)
+        && isValidColorInt(data.eyeColor)
+        && isValidString(data.eyebrowStyle, 1, 40)
+        && isValidString(data.noseStyle, 1, 40)
+        && isValidString(data.mouthStyle, 1, 40)
+        && isValidString(data.outfitType, 1, 40)
+        && isValidColorInt(data.outfitPrimaryColor)
+        && isValidColorInt(data.outfitSecondaryColor)
+        && isValidString(data.shoeStyle, 1, 40)
+        && isValidColorInt(data.shoeColor)
+        && isValidString(data.accessory, 1, 40)
+        && isValidString(data.expression, 1, 40)
+        && isValidTimestamp(data.createdAt)
+        && isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidProject(data) {
+      return data.keys().hasAll([
+          'name', 'description', 'aspectRatio', 'fps', 'sceneCount', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'name', 'description', 'aspectRatio', 'fps', 'sceneCount', 'createdAt', 'updatedAt'
+        ])
+        && isValidString(data.name, 1, 120)
+        && data.description is string && data.description.size() <= 500
+        && data.aspectRatio in ['PORTRAIT_9_16', 'LANDSCAPE_16_9']
+        && data.fps is int && data.fps >= 6 && data.fps <= 60
+        && data.sceneCount is int && data.sceneCount >= 0 && data.sceneCount <= 500
+        && isValidTimestamp(data.createdAt)
+        && isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidScene(data) {
+      return data.keys().hasAll([
+          'orderIndex', 'title', 'backgroundId', 'nightMode',
+          'durationSeconds', 'narration', 'characters', 'dialogues',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'orderIndex', 'title', 'backgroundId', 'nightMode',
+          'customBackgroundPath', 'durationSeconds', 'narration',
+          'characters', 'dialogues', 'createdAt', 'updatedAt'
+        ])
+        && data.orderIndex is int && data.orderIndex >= 0 && data.orderIndex <= 500
+        && isValidString(data.title, 1, 140)
+        && data.backgroundId in [
+          'INDIAN_VILLAGE', 'VILLAGE_HOUSE', 'FOREST', 'SCHOOL',
+          'TEMPLE', 'ROAD', 'RIVER', 'CUSTOM'
+        ]
+        && data.nightMode is bool
+        && isOptionalString(data, 'customBackgroundPath', 500)
+        && data.durationSeconds is int && data.durationSeconds >= 1 && data.durationSeconds <= 120
+        && data.narration is string && data.narration.size() <= 2000
+        && data.characters is list && data.characters.size() <= 20
+        && data.dialogues is list && data.dialogues.size() <= 100
+        && isValidTimestamp(data.createdAt)
+        && isValidTimestamp(data.updatedAt);
+    }
+
+    // =========================================================================
+    // User-Scoped Collections
+    // =========================================================================
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+      allow create: if isOwner(userId) && isValidId(userId) && isValidUserProfile(incoming());
+      allow update: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'email', 'photoUrl', 'preferredLanguage', 'migratedLocalData', 'updatedAt'
+        ]);
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /characters/{characterId} {
+        allow get: if isOwner(userId) && isValidId(characterId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(characterId) && isValidCharacter(incoming());
+        allow update: if isOwner(userId)
+          && isValidId(characterId)
+          && isValidCharacter(incoming())
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'name', 'gender', 'skinTone', 'hairStyle', 'hairColor',
+            'eyeStyle', 'eyeColor', 'eyebrowStyle', 'noseStyle', 'mouthStyle',
+            'outfitType', 'outfitPrimaryColor', 'outfitSecondaryColor',
+            'shoeStyle', 'shoeColor', 'accessory', 'expression', 'updatedAt'
+          ]);
+        allow delete: if isOwner(userId) && isValidId(characterId);
+      }
+
+      match /projects/{projectId} {
+        allow get: if isOwner(userId) && isValidId(projectId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(projectId) && isValidProject(incoming());
+        allow update: if isOwner(userId)
+          && isValidId(projectId)
+          && isValidProject(incoming())
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'name', 'description', 'aspectRatio', 'fps', 'sceneCount', 'updatedAt'
+          ]);
+        allow delete: if isOwner(userId) && isValidId(projectId);
+
+        match /scenes/{sceneId} {
+          allow get: if isOwner(userId) && isValidId(projectId) && isValidId(sceneId);
+          allow list: if isOwner(userId) && isValidId(projectId);
+          allow create: if isOwner(userId) && isValidId(projectId) && isValidId(sceneId) && isValidScene(incoming());
+          allow update: if isOwner(userId)
+            && isValidId(projectId)
+            && isValidId(sceneId)
+            && isValidScene(incoming())
+            && incoming().createdAt == existing().createdAt
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'orderIndex', 'title', 'backgroundId', 'nightMode',
+              'customBackgroundPath', 'durationSeconds', 'narration',
+              'characters', 'dialogues', 'updatedAt'
+            ]);
+          allow delete: if isOwner(userId) && isValidId(projectId) && isValidId(sceneId);
+        }
+      }
+    }
+
+    // Global default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
